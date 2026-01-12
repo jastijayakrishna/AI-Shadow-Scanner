@@ -1,68 +1,57 @@
-# AI Shadow IT Scanner
+# 🐋 Orca
 
-Discover AI usage across your GitHub organization in minutes.
+**It hunts for APIs.**
 
-## Install
-
-```bash
-pip install -r requirements.txt
-```
+Orca scans your GitHub repositories to find exposed API keys, AI integrations, and shadow AI usage.
 
 ## Quick Start
 
-### Web Dashboard
 ```bash
-python app.py
+pip install -r requirements.txt
+python run.py
 ```
-Open http://localhost:5000 → Click "Try Demo" or enter your GitHub token
 
-### Command Line
-```bash
-python discover.py --demo
-python discover.py --github-token YOUR_TOKEN --org YOUR_ORG
-```
+Open http://localhost:5000
 
 ## What It Finds
 
-- 🔴 Hardcoded API keys (OpenAI, Anthropic, Cohere)
-- 🟡 AI libraries (LangChain, LlamaIndex, Transformers)
-- 🟠 Direct API calls to LLM services
-- 🟢 AI dependencies in package files
+- 🔴 **Critical**: Hardcoded API keys (OpenAI, Anthropic, Cohere, Google AI)
+- 🟠 **High**: AI usage in public repositories
+- 🟡 **Medium**: AI integrations (imports, API calls)
+- 🟢 **Low**: AI dependencies in package files
 
 ## GitHub Token
 
-Get one at https://github.com/settings/tokens with `repo` scope
+Get one at [github.com/settings/tokens](https://github.com/settings/tokens/new?scopes=repo&description=Orca)
 
-## Performance
+Needs `repo` scope to scan private repos.
 
-- 24 repos: ~2-3 minutes (was 30 min)
-- 100 repos: ~10 minutes (was 2+ hours)
-- **10x faster** with parallel scanning
+---
 
-## Rate Limits?
+## ⚠️ Security Notice
 
-Check your quota:
-```bash
-python scripts/check_rate_limit.py YOUR_TOKEN
-```
+This tool requires a GitHub Personal Access Token.
 
-Hit limits? Use conservative mode:
-```bash
-python scripts/scan_conservative.py YOUR_TOKEN YOUR_ORG
-```
+**Your token is:**
+- ✅ Sent directly to GitHub API only
+- ✅ Never stored in a database
+- ✅ Never sent to any third party
+- ✅ Deleted from memory after scan completes
 
-## Export
+**Recommendations:**
+1. **Run locally only** — do not deploy on public servers without HTTPS
+2. **Use minimum permissions** — only `repo` (read) and `read:org`
+3. **Delete token after use** — revoke it when done scanning
+4. **Never use tokens with write access** for this tool
 
-```bash
-python discover.py --github-token TOKEN --org ORG --export results
-# Creates results.csv and results.json
-```
+**Token Scope Checklist:**
+| Scope | Required | Why |
+|-------|----------|-----|
+| `repo` | ✅ Yes | Read repository contents |
+| `read:org` | Optional | List org repositories |
+| `write:*` | ❌ No | Never needed |
 
-## Issues?
-
-- **403 errors**: Hit rate limit, wait 1 hour
-- **Slow scan**: Large repos timeout after 2 min (normal)
-- **No module**: Run `pip install PyGithub requests Flask`
+---
 
 ## License
 

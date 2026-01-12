@@ -1,0 +1,156 @@
+{
+    "api_keys": {
+        "OpenAI": [
+            "sk-[a-zA-Z0-9]{48}",
+            "sk-proj-[a-zA-Z0-9]{48,}",
+            "sk-[a-zA-Z0-9_-]{20,}"
+        ],
+        "Anthropic": [
+            "sk-ant-[a-zA-Z0-9_-]{95,}",
+            "claude-[a-zA-Z0-9_-]{32,}"
+        ],
+        "Cohere": [
+            "[a-zA-Z0-9]{40}_cohere"
+        ],
+        "Google AI": [
+            "AIza[0-9A-Za-z_-]{35}"
+        ]
+    },
+    "imports": {
+        "OpenAI": [
+            "import\\s+openai",
+            "from\\s+openai",
+            "require\\(['\"]openai['\"]\\)",
+            "@openai/api"
+        ],
+        "Anthropic": [
+            "import\\s+anthropic",
+            "from\\s+anthropic",
+            "@anthropic-ai/sdk",
+            "require\\(['\"]anthropic['\"]\\)"
+        ],
+        "Cohere": [
+            "import\\s+cohere",
+            "from\\s+cohere",
+            "require\\(['\"]cohere['\"]\\)"
+        ],
+        "Google AI": [
+            "import\\s+google\\.generativeai",
+            "from\\s+google\\.generativeai",
+            "@google-cloud/aiplatform",
+            "vertexai"
+        ],
+        "HuggingFace": [
+            "from\\s+transformers\\s+import",
+            "import\\s+transformers",
+            "from\\s+diffusers",
+            "AutoModel",
+            "AutoTokenizer",
+            "\\bpipeline\\s*\\(\\s*['\"]"
+        ]
+    },
+    "api_calls": {
+        "OpenAI": [
+            "\\.chat\\.completions\\.create",
+            "\\.completions\\.create",
+            "\\.embeddings\\.create",
+            "openai\\.ChatCompletion",
+            "gpt-4",
+            "gpt-3\\.5",
+            "text-davinci",
+            "text-embedding"
+        ],
+        "Anthropic": [
+            "\\.messages\\.create",
+            "anthropic\\.Anthropic",
+            "\\.completions\\.create",
+            "claude-3",
+            "claude-2",
+            "claude-instant"
+        ],
+        "Cohere": [
+            "\\.generate\\(",
+            "\\.chat\\(",
+            "\\.embed\\(",
+            "cohere\\.Client"
+        ],
+        "Google AI": [
+            "generativeai\\.GenerativeModel",
+            "gemini-pro",
+            "\\bgemini-(pro|ultra|nano)"
+        ]
+    },
+    "dependencies": {
+        "OpenAI": [
+            "openai",
+            "langchain",
+            "llama-index",
+            "llamaindex",
+            "autogen",
+            "semantic-kernel",
+            "guidance",
+            "gpt-engineer",
+            "@langchain",
+            "langchainjs"
+        ],
+        "Anthropic": [
+            "anthropic",
+            "anthropic-sdk",
+            "@anthropic-ai/sdk"
+        ],
+        "Cohere": [
+            "cohere",
+            "cohere-ai"
+        ],
+        "Google AI": [
+            "google-generativeai",
+            "@google-ai/generativelanguage",
+            "google-cloud-aiplatform",
+            "vertexai"
+        ],
+        "HuggingFace": [
+            "transformers",
+            "diffusers",
+            "tokenizers",
+            "datasets",
+            "accelerate",
+            "peft",
+            "sentence-transformers",
+            "huggingface-hub"
+        ]
+    },
+    "models": {
+        "gpt-4": {
+            "provider": "OpenAI",
+            "cost": "high"
+        },
+        "gpt-4o": {
+            "provider": "OpenAI",
+            "cost": "high"
+        },
+        "gpt-3.5-turbo": {
+            "provider": "OpenAI",
+            "cost": "low"
+        },
+        "gpt-4o-mini": {
+            "provider": "OpenAI",
+            "cost": "low"
+        },
+        "claude-3-opus": {
+            "provider": "Anthropic",
+            "cost": "high"
+        },
+        "claude-3-sonnet": {
+            "provider": "Anthropic",
+            "cost": "medium"
+        },
+        "claude-3-haiku": {
+            "provider": "Anthropic",
+            "cost": "low"
+        },
+        "text-embedding": {
+            "provider": "OpenAI",
+            "cost": "low"
+        }
+    }
+}

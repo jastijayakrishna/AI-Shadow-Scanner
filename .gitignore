@@ -21,6 +21,7 @@ dist/
 *.csv
 *.json
 !requirements.txt
+!patterns.json
 
 # OS
 .DS_Store

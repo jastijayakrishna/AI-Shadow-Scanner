@@ -1,17 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Shadow IT Scanner - Dashboard</title>
+    <title>Orca</title>
+    <meta name="description" content="Hunt for exposed APIs in your codebase">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>">
 </head>
+
 <body>
     <!-- Header -->
     <header class="header">
         <div class="container">
-            <h1>🤖 AI Shadow IT Scanner</h1>
-            <p class="tagline">Discover AI usage across your GitHub organization</p>
+            <div class="header-content">
+                <div>
+                    <h1>🐋 Orca</h1>
+                    <p class="tagline">It hunts for APIs</p>
+                </div>
+                <div id="lastScanTime" class="last-scan"></div>
+            </div>
         </div>
     </header>
 
@@ -20,122 +30,156 @@
 
         <!-- Scan Configuration -->
         <section class="scan-config card">
-            <h2>Run Scan</h2>
+            <h2>Start Scan</h2>
 
             <div class="scan-options">
-                <button id="demoBtn" class="btn btn-secondary">
-                    🎭 Try Demo
+                <button id="demoBtn" class="btn btn-demo">
+                    Try Demo
                 </button>
 
-                <div class="divider">OR</div>
+                <div class="divider">or scan your repos</div>
 
                 <form id="scanForm" class="scan-form">
-                    <div class="form-group">
-                        <label for="githubToken">GitHub Token</label>
-                        <input
-                            type="password"
-                            id="githubToken"
-                            name="githubToken"
-                            placeholder="ghp_xxxxxxxxxxxx"
-                            class="input"
-                        >
-                        <small>Get one at <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a> (needs 'repo' scope)</small>
-                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="githubToken">GitHub Token</label>
+                            <input type="password" id="githubToken" name="githubToken" placeholder="ghp_xxxxxxxxxxxx"
+                                class="input" autocomplete="off">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="orgName">Organization or Username (optional)</label>
-                        <input
-                            type="text"
-                            id="orgName"
-                            name="orgName"
-                            placeholder="Leave blank to scan your own repos"
-                            class="input"
-                        >
-                        <small>For company orgs, enter org name. For personal repos, leave blank.</small>
-                    </div>
+                        <div class="form-group">
+                            <label for="orgName">Organization</label>
+                            <input type="text" id="orgName" name="orgName"
+                                placeholder="Optional - defaults to your account" class="input">
+                        </div>
 
-                    <button type="submit" class="btn btn-primary">
-                        🔍 Scan My Repositories
-                    </button>
+                        <button type="submit" class="btn btn-primary btn-scan">
+                            Scan
+                        </button>
+                    </div>
+                    <small class="form-hint">
+                        Need a token? <a
+                            href="https://github.com/settings/tokens/new?scopes=repo&description=AI-Shadow-Scanner"
+                            target="_blank">Generate one here</a> (requires repo scope)
+                    </small>
                 </form>
             </div>
 
             <div id="loadingState" class="loading-state" style="display: none;">
-                <div class="spinner"></div>
-                <p>Scanning repositories... This may take a few minutes.</p>
+                <div class="orca-container">
+                    <div class="orca-emoji">🐋</div>
+                </div>
+                <p class="hunt-text">Hunting for APIs...</p>
             </div>
         </section>
 
         <!-- Results Section -->
         <div id="resultsSection" style="display: none;">
 
-            <!-- Summary Cards -->
-            <section class="summary-grid">
-                <div class="summary-card">
-                    <div class="summary-icon critical">🔴</div>
-                    <div class="summary-content">
-                        <h3 id="criticalCount">0</h3>
-                        <p>Critical Issues</p>
-                    </div>
+            <!-- Scan Stats Banner -->
+            <section class="scan-stats-banner">
+                <div class="scan-stat">
+                    <span class="stat-value" id="reposScanned">0</span>
+                    <span class="stat-label">repos scanned</span>
                 </div>
-
-                <div class="summary-card">
-                    <div class="summary-icon high">🟠</div>
-                    <div class="summary-content">
-                        <h3 id="highCount">0</h3>
-                        <p>High Risk</p>
-                    </div>
+                <div class="scan-stat-divider">•</div>
+                <div class="scan-stat">
+                    <span class="stat-value" id="filesAnalyzed">0</span>
+                    <span class="stat-label">files analyzed</span>
                 </div>
-
-                <div class="summary-card">
-                    <div class="summary-icon medium">🟡</div>
-                    <div class="summary-content">
-                        <h3 id="mediumCount">0</h3>
-                        <p>Medium Risk</p>
-                    </div>
+                <div class="scan-stat-divider">•</div>
+                <div class="scan-stat">
+                    <span class="stat-value" id="scanDuration">0s</span>
+                    <span class="stat-label">scan time</span>
                 </div>
+            </section>
 
-                <div class="summary-card">
-                    <div class="summary-icon">📊</div>
-                    <div class="summary-content">
-                        <h3 id="totalCount">0</h3>
-                        <p>Total Services</p>
+            <!-- Overview Metrics -->
+            <section class="metrics-row">
+                <div class="metric-card">
+                    <div class="metric-value" id="reposWithAI">0</div>
+                    <div class="metric-label">Repos with AI</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="totalFindings">0</div>
+                    <div class="metric-label">Total Findings</div>
+                </div>
+                <div class="metric-card critical">
+                    <div class="metric-value" id="criticalCount">0</div>
+                    <div class="metric-label">Critical</div>
+                </div>
+                <div class="metric-card warning">
+                    <div class="metric-value" id="highCount">0</div>
+                    <div class="metric-label">High Risk</div>
+                </div>
+            </section>
+
+            <!-- AI Breakdown -->
+            <section class="breakdown-section card">
+                <h2>AI Breakdown</h2>
+                <div class="breakdown-grid">
+                    <div class="breakdown-column">
+                        <h3>By Provider</h3>
+                        <div id="providerBreakdown" class="breakdown-list"></div>
+                    </div>
+                    <div class="breakdown-column">
+                        <h3>Models Detected</h3>
+                        <div id="modelBreakdown" class="breakdown-list"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- Key Insights -->
-            <section class="insights card">
-                <h2>Key Insights</h2>
-                <div id="insightsContent" class="insights-content"></div>
+            <!-- Priority Actions -->
+            <section id="prioritySection" class="priority-section card" style="display: none;">
+                <div class="priority-header">
+                    <h2>Priority Actions</h2>
+                    <span class="priority-badge" id="priorityBadge">Fix Immediately</span>
+                </div>
+                <div id="priorityList" class="priority-list"></div>
             </section>
 
-            <!-- Actions -->
-            <section class="actions">
-                <button id="exportCsvBtn" class="btn btn-secondary">
-                    📥 Export CSV
-                </button>
-                <button id="exportJsonBtn" class="btn btn-secondary">
-                    📥 Export JSON
-                </button>
-            </section>
-
-            <!-- Services List -->
-            <section class="services card">
-                <div class="services-header">
-                    <h2>AI Services Detected</h2>
-                    <div class="filters">
-                        <select id="riskFilter" class="select">
+            <!-- Services Table -->
+            <section class="services-table-section card">
+                <div class="table-header">
+                    <h2>All Services</h2>
+                    <div class="table-actions">
+                        <select id="riskFilter" class="select-minimal">
                             <option value="all">All Risk Levels</option>
                             <option value="critical">Critical Only</option>
                             <option value="high">High Only</option>
                             <option value="medium">Medium Only</option>
                             <option value="low">Low Only</option>
                         </select>
+                        <button id="exportCsvBtn" class="btn-icon" title="Export CSV">
+                            CSV
+                        </button>
+                        <button id="exportJsonBtn" class="btn-icon" title="Export JSON">
+                            JSON
+                        </button>
                     </div>
                 </div>
 
-                <div id="servicesList" class="services-list"></div>
+                <div class="table-container">
+                    <table class="services-table">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Files</th>
+                                <th>Risk</th>
+                                <th>Owner</th>
+                                <th>Models</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="servicesTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="noServicesMessage" class="no-services" style="display: none;">
+                    <p>No AI services detected</p>
+                </div>
             </section>
 
         </div>
@@ -148,10 +192,11 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p>AI Shadow IT Scanner • Open Source • <a href="https://github.com/YOUR_USERNAME/ai-shadow-scanner" target="_blank">GitHub</a></p>
+            <p>Orca • <a href="https://github.com/your-org/orca" target="_blank">Open Source</a></p>
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}?v=3"></script>
 </body>
+
 </html>
